@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4f0;
+    --card: #ffffff;
+    --lavender: #e8e4f3;
+    --lavender-mid: #c5b8e8;
+    --lavender-deep: #9b86d6;
+    --mint: #d9f0ea;
+    --mint-mid: #8ecfc0;
+    --peach: #fde8df;
+    --peach-mid: #f4b8a0;
+    --sky: #dceef8;
+    --sky-mid: #92c4e0;
+    --butter: #fef5d4;
+    --butter-mid: #f0d97a;
+    --rose: #fce8ec;
+    --rose-mid: #f0a0b0;
+    --text-dark: #2d2640;
+    --text-mid: #5a5270;
+    --text-light: #8e88a0;
+    --border: #e8e4ec;
+    --shadow: 0 2px 16px rgba(60,50,80,0.08);
+    --shadow-hover: 0 6px 28px rgba(60,50,80,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #f0eaf8 0%, #e8f4fd 50%, #edf8f3 100%);
+    padding: 28px 36px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-left h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text-dark);
+    letter-spacing: -0.5px;
+  }
+  .header-left p {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 3px;
+  }
+  .header-badge {
+    background: var(--lavender);
+    border: 1px solid var(--lavender-mid);
+    color: var(--text-mid);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  /* ── Tab nav ── */
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+    padding: 16px 36px 0;
+    background: var(--bg);
+    border-bottom: 2px solid var(--border);
+  }
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    border-radius: 6px 6px 0 0;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text-dark); background: var(--lavender); }
+  .tab-btn.active {
+    color: var(--text-dark);
+    font-weight: 600;
+    border-bottom-color: var(--lavender-deep);
+    background: white;
+  }
+
+  /* ── Main content ── */
+  .main { padding: 24px 36px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Filters ── */
+  .filters-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: flex-end;
+  }
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .filter-group label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-light);
+  }
+  .filter-group select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text-dark);
+    cursor: pointer;
+    min-width: 160px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .filter-group select:focus { border-color: var(--lavender-mid); }
+
+  .search-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 200px; }
+  .search-group input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-group input:focus { border-color: var(--lavender-mid); }
+
+  .reset-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    background: var(--rose);
+    border: 1.5px solid var(--rose-mid);
+    color: #b05060;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    align-self: flex-end;
+  }
+  .reset-btn:hover { background: var(--rose-mid); color: white; }
+
+  /* ── KPI cards ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); margin-bottom: 6px; }
+  .kpi-value { font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--text-dark); }
+  .kpi-sub { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+  .kpi-card:nth-child(1) { background: linear-gradient(135deg, #f0eaf8, #e4d8f5); border-color: var(--lavender-mid); }
+  .kpi-card:nth-child(2) { background: linear-gradient(135deg, #d9f0ea, #c5e8e0); border-color: var(--mint-mid); }
+  .kpi-card:nth-child(3) { background: linear-gradient(135deg, #fde8df, #f9d4c4); border-color: var(--peach-mid); }
+  .kpi-card:nth-child(4) { background: linear-gradient(135deg, #dceef8, #c0dff0); border-color: var(--sky-mid); }
+  .kpi-card:nth-child(5) { background: linear-gradient(135deg, #fef5d4, #f5e8a0); border-color: var(--butter-mid); }
+
+  /* ── Charts row ── */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media(max-width: 900px) { .charts-row { grid-template-columns: 1fr 1fr; } }
+  @media(max-width: 600px) { .charts-row { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 20px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .chart-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    margin-bottom: 14px;
+  }
+
+  /* Bar charts */
+  .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 12px; color: var(--text-mid); min-width: 110px; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .bar-track { flex: 1; height: 18px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; display: flex; align-items: center; padding-left: 6px; }
+  .bar-fill span { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.9); white-space: nowrap; }
+
+  /* Donut */
+  .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .donut-legend { display: flex; flex-direction: column; gap: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-mid); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Table ── */
+  .table-wrap {
+    background: white;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .table-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-title { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--text-dark); }
+  .table-count { font-size: 12px; color: var(--text-light); background: var(--lavender); padding: 4px 10px; border-radius: 12px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: #faf8fc;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-light);
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  thead th:hover { color: var(--text-dark); }
+  tbody tr { border-bottom: 1px solid #f3f0f8; transition: background 0.15s; }
+  tbody tr:hover { background: #faf8fc; }
+  tbody td { padding: 11px 16px; font-size: 13px; color: var(--text-dark); }
+  .training-name { font-weight: 500; max-width: 260px; }
+  .training-name span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Status badges */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .badge-completed { background: var(--mint); color: #2d7d68; }
+  .badge-cancelled { background: var(--rose); color: #a0304a; }
+  .badge-planned { background: var(--butter); color: #7a6000; }
+  .badge-scheduled { background: var(--sky); color: #1a6090; }
+  .badge-notstarted { background: #f0f0f5; color: #6060a0; }
+  .badge-onhold { background: var(--peach); color: #a05020; }
+  .badge-tobeconducted { background: var(--lavender); color: #5040a0; }
+  .badge-other { background: #f0f0f0; color: #808080; }
+
+  /* Mode badges */
+  .mode-badge { background: var(--lavender); color: #6040c0; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 8px; }
+
+  /* Complexity */
+  .complexity-chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .cx-large { background: #fde8f0; color: #b04070; }
+  .cx-medium { background: var(--peach); color: #a06030; }
+  .cx-small { background: var(--mint); color: #307060; }
+  .cx-micro { background: var(--sky); color: #205070; }
+
+  /* Pagination */
+  .pagination { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px; border-top: 1px solid var(--border); }
+  .page-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 13px;
+    border: 1.5px solid var(--border);
+    background: white;
+    border-radius: 7px;
+    cursor: pointer;
+    color: var(--text-mid);
+    transition: all 0.15s;
+  }
+  .page-btn:hover, .page-btn.active { background: var(--lavender); border-color: var(--lavender-mid); color: var(--text-dark); font-weight: 600; }
+  .page-btn:disabled { opacity: 0.4; cursor: default; }
+  .page-info { font-size: 12px; color: var(--text-light); }
+
+  /* ── Skills Dashboard ── */
+  .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width: 700px) { .skills-grid { grid-template-columns: 1fr; } }
+
+  .skill-bar-card { background: white; border-radius: 14px; padding: 20px; border: 1.5px solid var(--border); box-shadow: var(--shadow); }
+  .skill-bar-card h3 { font-family: 'DM Serif Display', serif; font-size: 17px; margin-bottom: 4px; color: var(--text-dark); }
+  .skill-bar-card p { font-size: 12px; color: var(--text-light); margin-bottom: 16px; }
+  .skill-bars { display: flex; flex-direction: column; gap: 10px; }
+  .skill-bar-row { display: flex; align-items: center; gap: 10px; }
+  .skill-name { font-size: 12px; font-weight: 500; color: var(--text-mid); min-width: 130px; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .skill-track { flex: 1; height: 22px; background: var(--bg); border-radius: 8px; overflow: hidden; }
+  .skill-bar { height: 100%; border-radius: 8px; display: flex; align-items: center; padding-left: 8px; transition: width 0.6s ease; }
+  .skill-bar span { font-size: 12px; font-weight: 600; color: white; }
+
+  /* Skill summary card */
+  .skill-summary { background: white; border-radius: 14px; padding: 20px; border: 1.5px solid var(--border); box-shadow: var(--shadow); grid-column: span 2; }
+  @media(max-width: 700px) { .skill-summary { grid-column: span 1; } }
+  .skill-summary h3 { font-family: 'DM Serif Display', serif; font-size: 17px; margin-bottom: 14px; color: var(--text-dark); }
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--lavender); border: 1px solid var(--lavender-mid);
+    border-radius: 20px; padding: 6px 14px;
+    font-size: 12px; font-weight: 500; color: var(--text-dark);
+    transition: transform 0.15s;
+    cursor: default;
+  }
+  .skill-pill:hover { transform: scale(1.04); }
+  .skill-pill .pill-count {
+    background: var(--lavender-deep); color: white;
+    border-radius: 12px; padding: 1px 7px; font-size: 11px; font-weight: 700;
+  }
+
+  .no-results { text-align: center; padding: 40px; color: var(--text-light); font-size: 14px; }
+  .sort-arrow { margin-left: 4px; opacity: 0.5; }
+  .sort-arrow.active { opacity: 1; color: var(--lavender-deep); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Training Intelligence Dashboard</h1>
+    <p>ILT Session-Wise Reports · March 2026</p>
+  </div>
+  <div class="header-badge">377 Training Sessions</div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('overview')">📊 Overview</button>
+  <button class="tab-btn" onclick="switchTab('trainings')">📋 Trainings</button>
+  <button class="tab-btn" onclick="switchTab('skills')">🎯 Skills</button>
+</div>
+
+<div class="main">
+
+  <!-- ── OVERVIEW TAB ── -->
+  <div id="tab-overview" class="tab-panel active">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label>Region</label>
+        <select id="ov-region" onchange="updateOverview()">
+          <option value="">All Regions</option>
+          <option>Americas/Mexico City</option>
+          <option>Asia/Sri Lanka</option>
+          <option>Others</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Training Type</label>
+        <select id="ov-type" onchange="updateOverview()">
+          <option value="">All Types</option>
+          <option>Technical</option>
+          <option>Behavioral</option>
+          <option>Language</option>
+          <option>Support</option>
+          <option>Process</option>
+          <option>ILT</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="ov-status" onchange="updateOverview()">
+          <option value="">All Statuses</option>
+          <option>Completed</option>
+          <option>Planned</option>
+          <option>Scheduled</option>
+          <option>Not Started</option>
+          <option>On Hold</option>
+          <option>Cancelled</option>
+          <option>To Be Conducted</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Complexity</label>
+        <select id="ov-complexity" onchange="updateOverview()">
+          <option value="">All Complexities</option>
+          <option>LARGE</option>
+          <option>MEDIUM</option>
+          <option>SMALL</option>
+          <option>MICRO</option>
+        </select>
+      </div>
+      <button class="reset-btn" onclick="resetOverview()">↺ Reset</button>
+    </div>
+
+    <div class="kpi-row" id="kpi-row"></div>
+    <div class="charts-row" id="charts-row"></div>
+  </div>
+
+  <!-- ── TRAININGS TAB ── -->
+  <div id="tab-trainings" class="tab-panel">
+    <div class="filters-row">
+      <div class="search-group">
+        <label>Search</label>
+        <input type="text" id="tr-search" placeholder="Search training name…" oninput="applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Region</label>
+        <select id="tr-region" onchange="applyFilters()">
+          <option value="">All Regions</option>
+          <option>Americas/Mexico City</option>
+          <option>Asia/Sri Lanka</option>
+          <option>Others</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Training Type</label>
+        <select id="tr-type" onchange="applyFilters()">
+          <option value="">All Types</option>
+          <option>Technical</option>
+          <option>Behavioral</option>
+          <option>Language</option>
+          <option>Support</option>
+          <option>Process</option>
+          <option>ILT</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="tr-status" onchange="applyFilters()">
+          <option value="">All Statuses</option>
+          <option>Completed</option>
+          <option>Planned</option>
+          <option>Scheduled</option>
+          <option>Not Started</option>
+          <option>On Hold</option>
+          <option>Cancelled</option>
+          <option>To Be Conducted</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Complexity</label>
+        <select id="tr-complexity" onchange="applyFilters()">
+          <option value="">All Complexities</option>
+          <option>LARGE</option>
+          <option>MEDIUM</option>
+          <option>SMALL</option>
+          <option>MICRO</option>
+        </select>
+      </div>
+      <button class="reset-btn" onclick="resetFilters()">↺ Reset</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header-row">
+        <div class="table-title">Training Sessions</div>
+        <div class="table-count" id="table-count">Loading…</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('name')">Training Name <span class="sort-arrow" id="sort-name">↕</span></th>
+              <th onclick="sortBy('date')">Training Date <span class="sort-arrow" id="sort-date">↕</span></th>
+              <th onclick="sortBy('mode')">Mode <span class="sort-arrow" id="sort-mode">↕</span></th>
+              <th onclick="sortBy('attendance')">Attendance <span class="sort-arrow" id="sort-attendance">↕</span></th>
+              <th onclick="sortBy('complexity')">Complexity <span class="sort-arrow" id="sort-complexity">↕</span></th>
+              <th onclick="sortBy('status')">Status <span class="sort-arrow" id="sort-status">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+
+  <!-- ── SKILLS TAB ── -->
+  <div id="tab-skills" class="tab-panel">
+    <div class="filters-row">
+      <div class="filter-group">
+        <label>Region</label>
+        <select id="sk-region" onchange="updateSkills()">
+          <option value="">All Regions</option>
+          <option>Americas/Mexico City</option>
+          <option>Asia/Sri Lanka</option>
+          <option>Others</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Training Type</label>
+        <select id="sk-type" onchange="updateSkills()">
+          <option value="">All Types</option>
+          <option>Technical</option>
+          <option>Behavioral</option>
+          <option>Language</option>
+          <option>Support</option>
+          <option>Process</option>
+          <option>ILT</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="sk-status" onchange="updateSkills()">
+          <option value="">All Statuses</option>
+          <option>Completed</option>
+          <option>Planned</option>
+          <option>Scheduled</option>
+          <option>Not Started</option>
+          <option>On Hold</option>
+          <option>Cancelled</option>
+          <option>To Be Conducted</option>
+        </select>
+      </div>
+      <button class="reset-btn" onclick="resetSkills()">↺ Reset</button>
+    </div>
+    <div class="skills-grid" id="skills-grid"></div>
+  </div>
+
+</div>
+
+<script>
+const RAW_DATA = [{"name":"2nd Jan 2026 - Java full stack training","date":"02 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Other","status":"Other","complexity":"LARGE","skill1":"Java"},{"name":"8th Jan 2026- CSOD Demo","date":"08 Jan 2026","mode":"Virtual","attendance":1,"region":"Asia/Sri Lanka","training_type":"Other","status":"Other","complexity":"MICRO","skill1":"N/A"},{"name":"Acceler 8 - Devops (Puppet tool) | Offline in Mumbai","date":"26 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Others","training_type":"Other","status":"Other","complexity":"LARGE","skill1":"Devops"},{"name":"Acceler 8 - Generative AI using RAG","date":"28 Jan 2026","mode":"ILT","attendance":24,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Agentic AI | Offline in Ahmedabad","date":"11 Feb 2026","mode":"ILT","attendance":76,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Agile Methodologies for Support Functions","date":"21 Jan 2026","mode":"Virtual","attendance":56,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Agile"},{"name":"Acceler8 - AI Agents | Offline in Noida","date":"26 Mar 2026","mode":"ILT","attendance":2,"region":"Others","training_type":"Other","status":"Planned","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - AI for Production Support Training | Online for Dehradun","date":"20 Jan 2026","mode":"Virtual","attendance":158,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Production Support"},{"name":"Acceler8 - AI Product Owner","date":"22 Jan 2026","mode":"ILT","attendance":37,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Product Owner"},{"name":"Acceler8 - AI Scrum Master | Offline in Mumbai","date":"13 Feb 2026","mode":"ILT","attendance":58,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Scrum"},{"name":"Acceler8 - Ansible - Playbooks, Variables, and Facts","date":"07 Mar 2026","mode":"Virtual","attendance":162,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MICRO","skill1":"Ansible"},{"name":"Acceler8 - AWS Cloud Foundation | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":130,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"AWS"},{"name":"Acceler8 - AWS Solutions Architect | Online","date":"24 Feb 2026","mode":"Virtual","attendance":116,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"AWS"},{"name":"Acceler8 - Azure AI Developer | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":195,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Azure"},{"name":"Acceler8 - Azure Data Engineering | Online","date":"03 Mar 2026","mode":"Virtual","attendance":136,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Azure"},{"name":"Acceler8 - Azure Data Fundamentals | Online Jan 2026","date":"22 Jan 2026","mode":"Virtual","attendance":291,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Azure"},{"name":"Acceler8 - Azure Fundamentals | Online Feb 2026","date":"03 Feb 2026","mode":"Virtual","attendance":271,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Azure"},{"name":"Acceler8 - Chatbot Development with Rasa | Online","date":"04 Mar 2026","mode":"Virtual","attendance":71,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"AI"},{"name":"Acceler8 - Confluence | Online Jan 2026","date":"24 Jan 2026","mode":"Virtual","attendance":31,"region":"Others","training_type":"Other","status":"Completed","complexity":"MICRO","skill1":"Process"},{"name":"Acceler8 - Cybersecurity | Online","date":"04 Mar 2026","mode":"Virtual","attendance":77,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Cybersecurity"},{"name":"Acceler8 - Data Engineering with Databricks | Online Jan 2026","date":"21 Jan 2026","mode":"Virtual","attendance":231,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - Data Engineering with Databricks | Online Feb 2026","date":"11 Feb 2026","mode":"Virtual","attendance":290,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - Data Engineering with Databricks | Online Mar 2026","date":"04 Mar 2026","mode":"Virtual","attendance":290,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - Database Development using PostgreSQL | Online","date":"04 Mar 2026","mode":"Virtual","attendance":94,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Database Development"},{"name":"Acceler8 - Database Development using PostgreSQL | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":80,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Database Development"},{"name":"Acceler8 - Databricks for Data Science | Online","date":"05 Mar 2026","mode":"Virtual","attendance":189,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - Databricks for Data Science | Online Jan 2026","date":"21 Jan 2026","mode":"Virtual","attendance":287,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - Databricks for Data Science | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":312,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - Databricks Generative AI | Online Jan 2026","date":"22 Jan 2026","mode":"Virtual","attendance":963,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - Databricks Generative AI | Online Feb 2026","date":"12 Feb 2026","mode":"Virtual","attendance":963,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - Databricks Generative AI | Online Mar 2026","date":"05 Mar 2026","mode":"Virtual","attendance":963,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Databricks"},{"name":"Acceler8 - DevOps Automation | Online Feb 2026","date":"17 Feb 2026","mode":"Virtual","attendance":244,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Devops"},{"name":"Acceler8 - DevOps Automation | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":215,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Devops"},{"name":"Acceler8 - DevOps Automation | Online Mar 2026","date":"03 Mar 2026","mode":"Virtual","attendance":237,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Devops"},{"name":"Acceler8 - Full Stack Development | Online Mar 2026","date":"03 Mar 2026","mode":"Virtual","attendance":156,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Java"},{"name":"Acceler8 - Full Stack Development | Online Jan 2026","date":"19 Jan 2026","mode":"Virtual","attendance":124,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Java"},{"name":"Acceler8 - Full Stack Development | Online Feb 2026","date":"17 Feb 2026","mode":"Virtual","attendance":117,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Java"},{"name":"Acceler8 - Generative AI | Offline in Bengaluru - Feb 2026","date":"28 Feb 2026","mode":"ILT","attendance":37,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Bengaluru - Mar 2026","date":"22 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Other","status":"Planned","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Bengaluru Jan 2026","date":"22 Jan 2026","mode":"ILT","attendance":53,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Chennai","date":"22 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Other","status":"Planned","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Hyderabad","date":"22 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Other","status":"Planned","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Mumbai - Feb 2026","date":"28 Feb 2026","mode":"ILT","attendance":27,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Mumbai - Jan 2026","date":"23 Jan 2026","mode":"ILT","attendance":34,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Noida - Mar 2026","date":"22 Mar 2026","mode":"ILT","attendance":2,"region":"Others","training_type":"Other","status":"Planned","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Pune - Feb 2026","date":"28 Feb 2026","mode":"ILT","attendance":41,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI | Offline in Pune - Jan 2026","date":"23 Jan 2026","mode":"ILT","attendance":38,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"Acceler8 - Generative AI for Finance | Online","date":"05 Mar 2026","mode":"Virtual","attendance":48,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"AI"},{"name":"Acceler8 - Generative AI for HR | Online","date":"04 Mar 2026","mode":"Virtual","attendance":27,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"AI"},{"name":"Acceler8 - Generative AI for Sales | Online","date":"03 Mar 2026","mode":"Virtual","attendance":31,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"AI"},{"name":"Acceler8 - Introduction to Blockchain | Online","date":"05 Mar 2026","mode":"Virtual","attendance":36,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MICRO","skill1":"Blockchain"},{"name":"Acceler8 - ITIL Foundation Certification | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":86,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"ITIL"},{"name":"Acceler8 - ITIL Foundation Certification | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":80,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"ITIL"},{"name":"Acceler8 - ITIL Foundation Certification | Online Mar 2026","date":"03 Mar 2026","mode":"Virtual","attendance":57,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"ITIL"},{"name":"Acceler8 - Java Full Stack (Spring Boot + React) | Online Mar 2026","date":"10 Mar 2026","mode":"Virtual","attendance":132,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Java"},{"name":"Acceler8 - Jira | Online Jan 2026","date":"24 Jan 2026","mode":"Virtual","attendance":63,"region":"Others","training_type":"Other","status":"Completed","complexity":"MICRO","skill1":"Process"},{"name":"Acceler8 - Kubernetes | Online","date":"07 Mar 2026","mode":"Virtual","attendance":143,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Devops"},{"name":"Acceler8 - Linux | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":79,"region":"Others","training_type":"Other","status":"Completed","complexity":"MICRO","skill1":"Linux"},{"name":"Acceler8 - Linux | Online Feb 2026","date":"18 Feb 2026","mode":"Virtual","attendance":87,"region":"Others","training_type":"Other","status":"Completed","complexity":"MICRO","skill1":"Linux"},{"name":"Acceler8 - Linux | Online Mar 2026","date":"10 Mar 2026","mode":"Virtual","attendance":68,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MICRO","skill1":"Linux"},{"name":"Acceler8 - Machine Learning Foundation | Online Feb 2026","date":"11 Feb 2026","mode":"Virtual","attendance":261,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Python"},{"name":"Acceler8 - Machine Learning Foundation | Online Jan 2026","date":"21 Jan 2026","mode":"Virtual","attendance":188,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Python"},{"name":"Acceler8 - Machine Learning Foundation | Online Mar 2026","date":"03 Mar 2026","mode":"Virtual","attendance":251,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Python"},{"name":"Acceler8 - MuleSoft Integration Platform | Online","date":"06 Mar 2026","mode":"Virtual","attendance":63,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Mulesoft"},{"name":"Acceler8 - Network Fundamentals | Online","date":"07 Mar 2026","mode":"Virtual","attendance":36,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MICRO","skill1":"Network"},{"name":"Acceler8 - NLP Applications using spaCy | Online","date":"05 Mar 2026","mode":"Virtual","attendance":61,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"AI"},{"name":"Acceler8 - Oracle (DBA) | Online Jan 2026","date":"22 Jan 2026","mode":"Virtual","attendance":49,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Database Development"},{"name":"Acceler8 - Oracle (DBA) | Online Feb 2026","date":"11 Feb 2026","mode":"Virtual","attendance":48,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Database Development"},{"name":"Acceler8 - Oracle (DBA) | Online Mar 2026","date":"10 Mar 2026","mode":"Virtual","attendance":33,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Database Development"},{"name":"Acceler8 - Performance Engineering | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":75,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Playwright"},{"name":"Acceler8 - Performance Engineering | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":74,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Playwright"},{"name":"Acceler8 - Performance Engineering | Online Mar 2026","date":"10 Mar 2026","mode":"Virtual","attendance":80,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Playwright"},{"name":"Acceler8 - Power BI | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":107,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Power BI"},{"name":"Acceler8 - Power BI | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":117,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Power BI"},{"name":"Acceler8 - Power BI | Online Mar 2026","date":"04 Mar 2026","mode":"Virtual","attendance":133,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Power BI"},{"name":"Acceler8 - Power BI Pro (Advanced) | Online","date":"05 Mar 2026","mode":"Virtual","attendance":113,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Power BI"},{"name":"Acceler8 - Power BI Pro (Advanced) | Online Jan 2026","date":"21 Jan 2026","mode":"Virtual","attendance":80,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Power BI"},{"name":"Acceler8 - Power BI Pro (Advanced) | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":102,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Power BI"},{"name":"Acceler8 - Project Management | Online","date":"04 Mar 2026","mode":"Virtual","attendance":28,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Project Management"},{"name":"Acceler8 - Python | Online Feb 2026","date":"17 Feb 2026","mode":"Virtual","attendance":243,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Python"},{"name":"Acceler8 - Python | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":183,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Python"},{"name":"Acceler8 - Python | Online Mar 2026","date":"03 Mar 2026","mode":"Virtual","attendance":207,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Python"},{"name":"Acceler8 - SAP Fundamentals | Online","date":"07 Mar 2026","mode":"Virtual","attendance":18,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MICRO","skill1":"SAP"},{"name":"Acceler8 - Selenium | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":48,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Selenium"},{"name":"Acceler8 - Selenium | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":56,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Selenium"},{"name":"Acceler8 - Selenium | Online Mar 2026","date":"04 Mar 2026","mode":"Virtual","attendance":45,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Selenium"},{"name":"Acceler8 - Selenium with Python | Online","date":"07 Mar 2026","mode":"Virtual","attendance":62,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Selenium"},{"name":"Acceler8 - Snowflake | Online Jan 2026","date":"21 Jan 2026","mode":"Virtual","attendance":178,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Snowflake"},{"name":"Acceler8 - Snowflake | Online Feb 2026","date":"11 Feb 2026","mode":"Virtual","attendance":184,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Snowflake"},{"name":"Acceler8 - Snowflake | Online Mar 2026","date":"04 Mar 2026","mode":"Virtual","attendance":170,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Snowflake"},{"name":"Acceler8 - Snowflake Advanced | Online","date":"05 Mar 2026","mode":"Virtual","attendance":89,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MEDIUM","skill1":"Snowflake"},{"name":"Acceler8 - Snowflake Advanced | Online Jan 2026","date":"21 Jan 2026","mode":"Virtual","attendance":106,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Snowflake"},{"name":"Acceler8 - Snowflake Advanced | Online Feb 2026","date":"11 Feb 2026","mode":"Virtual","attendance":110,"region":"Others","training_type":"Other","status":"Completed","complexity":"MEDIUM","skill1":"Snowflake"},{"name":"Acceler8 - SQL | Online Jan 2026","date":"21 Jan 2026","mode":"Virtual","attendance":100,"region":"Others","training_type":"Other","status":"Completed","complexity":"MICRO","skill1":"Database Development"},{"name":"Acceler8 - SQL | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":90,"region":"Others","training_type":"Other","status":"Completed","complexity":"MICRO","skill1":"Database Development"},{"name":"Acceler8 - SQL | Online Mar 2026","date":"05 Mar 2026","mode":"Virtual","attendance":76,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"MICRO","skill1":"Database Development"},{"name":"Acceler8 - Tableau | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":56,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Tableau"},{"name":"Acceler8 - Tableau | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":56,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Tableau"},{"name":"Acceler8 - Tableau | Online Mar 2026","date":"04 Mar 2026","mode":"Virtual","attendance":41,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Tableau"},{"name":"Acceler8 - Terraform | Online","date":"06 Mar 2026","mode":"Virtual","attendance":108,"region":"Others","training_type":"Other","status":"Scheduled","complexity":"SMALL","skill1":"Devops"},{"name":"Acceler8 - Terraform | Online Jan 2026","date":"20 Jan 2026","mode":"Virtual","attendance":92,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Devops"},{"name":"Acceler8 - Terraform | Online Feb 2026","date":"10 Feb 2026","mode":"Virtual","attendance":108,"region":"Others","training_type":"Other","status":"Completed","complexity":"SMALL","skill1":"Devops"},{"name":"AR Hexavarsity ILT - Ansible | Offline in Bengaluru Feb 2026","date":"25 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Others","training_type":"Other","status":"Cancelled","complexity":"LARGE","skill1":"Ansible"},{"name":"AR Hexavarsity ILT - Ansible | Offline in Bengaluru Mar 2026","date":"25 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Other","status":"Planned","complexity":"LARGE","skill1":"Ansible"},{"name":"AR Hexavarsity ILT - Ansible | Offline in Mumbai Jan 2026","date":"28 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"Ansible"},{"name":"AR Hexavarsity ILT - Ansible | Offline in Mumbai Mar 2026","date":"24 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Other","status":"Planned","complexity":"LARGE","skill1":"Ansible"},{"name":"AR Hexavarsity ILT - Ansible | Offline in Noida Jan 2026","date":"29 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Others","training_type":"Other","status":"Completed","complexity":"LARGE","skill1":"Ansible"},{"name":"AR Hexavarsity ILT - Ansible | Offline in Noida Mar 2026","date":"25 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Other","status":"Planned","complexity":"LARGE","skill1":"Ansible"},{"name":"Behavioral Training - Art of communication - ADVANCED","date":"26 Jan 2026","mode":"Virtual","attendance":22,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Art of communication - BASIC","date":"19 Jan 2026","mode":"Virtual","attendance":3,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Art of communication - BASIC","date":"21 Jan 2026","mode":"Virtual","attendance":3,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Art of communication - BASIC","date":"22 Jan 2026","mode":"Virtual","attendance":5,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Business Communication - Advanced (MX)","date":"09 Feb 2026","mode":"Virtual","attendance":7,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Business Communication - Basic (MX)","date":"09 Feb 2026","mode":"Virtual","attendance":7,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Effective Presentation Skills - MX","date":"05 Mar 2026","mode":"Virtual","attendance":6,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Interview readiness for L2 - MX","date":"24 Feb 2026","mode":"Virtual","attendance":6,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Interview readiness for L2 - MX","date":"25 Feb 2026","mode":"Virtual","attendance":7,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Interview readiness for L3 - MX","date":"10 Mar 2026","mode":"Virtual","attendance":4,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Interview readiness for L3 - MX","date":"11 Mar 2026","mode":"Virtual","attendance":5,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Interview readiness for L4 - MX","date":"04 Mar 2026","mode":"Virtual","attendance":3,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Interview readiness for L4 - MX","date":"05 Mar 2026","mode":"Virtual","attendance":3,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Interview readiness for L5 - MX","date":"06 Mar 2026","mode":"Virtual","attendance":3,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Listening Skills - MX","date":"16 Mar 2026","mode":"Virtual","attendance":14,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Communication Skills"},{"name":"Behavioral Training - Pronunciation / Phonetics - Advanced","date":"12 Jan 2026","mode":"Virtual","attendance":14,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Advanced","date":"26 Jan 2026","mode":"Virtual","attendance":16,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Advanced","date":"09 Feb 2026","mode":"Virtual","attendance":14,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Advanced","date":"23 Feb 2026","mode":"Virtual","attendance":15,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Advanced","date":"09 Mar 2026","mode":"Virtual","attendance":15,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Basic","date":"12 Jan 2026","mode":"Virtual","attendance":9,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Basic","date":"26 Jan 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Basic","date":"09 Feb 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Basic","date":"23 Feb 2026","mode":"Virtual","attendance":11,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Pronunciation / Phonetics - Basic","date":"09 Mar 2026","mode":"Virtual","attendance":11,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Speaking"},{"name":"Behavioral Training - Reading - Advanced","date":"12 Jan 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Reading"},{"name":"Behavioral Training - Reading - Advanced","date":"26 Jan 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Reading"},{"name":"Behavioral Training - Reading - Advanced","date":"09 Feb 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Reading"},{"name":"Behavioral Training - Reading - Advanced","date":"23 Feb 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Reading"},{"name":"Behavioral Training - Reading - Advanced","date":"09 Mar 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Reading"},{"name":"Behavioral Training - Reading - Basic","date":"12 Jan 2026","mode":"Virtual","attendance":9,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Reading"},{"name":"Behavioral Training - Reading - Basic","date":"23 Feb 2026","mode":"Virtual","attendance":11,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Reading"},{"name":"Behavioral Training - Story Telling - MX","date":"13 Mar 2026","mode":"Virtual","attendance":11,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Advanced","date":"12 Jan 2026","mode":"Virtual","attendance":11,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Advanced","date":"26 Jan 2026","mode":"Virtual","attendance":12,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Advanced","date":"09 Feb 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Advanced","date":"23 Feb 2026","mode":"Virtual","attendance":12,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Advanced","date":"09 Mar 2026","mode":"Virtual","attendance":13,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Basic","date":"12 Jan 2026","mode":"Virtual","attendance":9,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Basic","date":"26 Jan 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Basic","date":"09 Feb 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Basic","date":"23 Feb 2026","mode":"Virtual","attendance":10,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Writing - Basic","date":"09 Mar 2026","mode":"Virtual","attendance":8,"region":"Americas/Mexico City","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Written Communication Advanced - SriLanka","date":"26 Jan 2026","mode":"Virtual","attendance":6,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Written Communication Advanced - SriLanka","date":"02 Mar 2026","mode":"Virtual","attendance":3,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Written Communication Basic - SriLanka","date":"26 Jan 2026","mode":"Virtual","attendance":6,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Behavioral Training - Written Communication Basic - SriLanka","date":"02 Mar 2026","mode":"Virtual","attendance":3,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Public Speaking"},{"name":"CSOD Demo - Jan 2026","date":"08 Jan 2026","mode":"Virtual","attendance":1,"region":"Others","training_type":"Other","status":"Other","complexity":"MICRO","skill1":"N/A"},{"name":"Data Analytics and Visualization - Hexavarsity Classroom ILT","date":"07 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"English Language Training - SriLanka","date":"13 Jan 2026","mode":"Virtual","attendance":24,"region":"Asia/Sri Lanka","training_type":"Language","status":"Completed","complexity":"SMALL","skill1":"Linguistic orientation"},{"name":"English Language Training - SriLanka","date":"27 Jan 2026","mode":"Virtual","attendance":22,"region":"Asia/Sri Lanka","training_type":"Language","status":"Completed","complexity":"SMALL","skill1":"Linguistic orientation"},{"name":"English Language Training - SriLanka","date":"03 Feb 2026","mode":"Virtual","attendance":22,"region":"Asia/Sri Lanka","training_type":"Language","status":"Completed","complexity":"SMALL","skill1":"Linguistic orientation"},{"name":"English Language Training - SriLanka","date":"17 Feb 2026","mode":"Virtual","attendance":21,"region":"Asia/Sri Lanka","training_type":"Language","status":"Completed","complexity":"SMALL","skill1":"Linguistic orientation"},{"name":"English Language Training - SriLanka","date":"03 Mar 2026","mode":"Virtual","attendance":20,"region":"Asia/Sri Lanka","training_type":"Language","status":"Scheduled","complexity":"SMALL","skill1":"Linguistic orientation"},{"name":"HEXAVARSITY ILT - Advanced Storytelling","date":"14 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"MICRO","skill1":"Fun"},{"name":"HEXAVARSITY ILT - Advanced Storytelling","date":"21 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"MICRO","skill1":"Fun"},{"name":"HEXAVARSITY ILT - Advanced Storytelling","date":"28 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"MICRO","skill1":"Fun"},{"name":"HEXAVARSITY ILT - Advanced Storytelling","date":"04 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"MICRO","skill1":"Fun"},{"name":"HEXAVARSITY ILT - Advanced Storytelling","date":"11 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"MICRO","skill1":"Fun"},{"name":"HEXAVARSITY ILT - Advanced Storytelling","date":"18 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"MICRO","skill1":"Fun"},{"name":"HEXAVARSITY ILT - Advanced Storytelling","date":"25 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"MICRO","skill1":"Fun"},{"name":"ILT - Acceler8 - Agile, Scrum & Kanban | Offline in Bengaluru","date":"05 Feb 2026","mode":"ILT","attendance":46,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Agile"},{"name":"ILT - Acceler8 - Agile, Scrum & Kanban | Offline in Hyderabad","date":"06 Feb 2026","mode":"ILT","attendance":27,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Agile"},{"name":"ILT - Acceler8 - Agile, Scrum & Kanban | Offline in Mumbai","date":"06 Feb 2026","mode":"ILT","attendance":45,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Agile"},{"name":"ILT - Acceler8 - Agile, Scrum & Kanban | Offline in Noida","date":"05 Feb 2026","mode":"ILT","attendance":40,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Agile"},{"name":"ILT - Acceler8 - Agile, Scrum & Kanban | Offline in Pune","date":"05 Feb 2026","mode":"ILT","attendance":49,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Agile"},{"name":"ILT - Acceler8 - Agile, Scrum & Kanban | Offline in Kolkata Mar 2026","date":"27 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Planned","complexity":"LARGE","skill1":"Agile"},{"name":"ILT - Acceler8 - Data Engineering with Databricks | Offline Bengaluru","date":"20 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Databricks"},{"name":"ILT - Acceler8 - Data Engineering with Databricks | Offline in Bengaluru Feb 2026","date":"12 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Databricks"},{"name":"ILT - Acceler8 - Data Engineering with Databricks | Offline in Noida Jan 2026","date":"30 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Databricks"},{"name":"ILT - Acceler8 - Data Engineering with Databricks | Offline in Pune Jan 2026","date":"28 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Databricks"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Bengaluru Jan 2026","date":"20 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Bengaluru Mar 2026","date":"26 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Planned","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Hyderabad Feb 2026","date":"26 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Mumbai Jan 2026","date":"19 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Mumbai Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Mumbai Mar 2026","date":"26 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Planned","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Noida Jan 2026","date":"21 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Noida Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Noida Mar 2026","date":"26 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Planned","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Pune Jan 2026","date":"21 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Pune Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - DevOps Automation | Offline in Pune Mar 2026","date":"26 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Planned","complexity":"LARGE","skill1":"Devops"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Bengaluru Jan 2026","date":"20 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Mumbai Jan 2026","date":"19 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Noida Jan 2026","date":"21 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Pune Jan 2026","date":"21 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Bengaluru Feb 2026","date":"12 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Mumbai Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Noida Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Pune Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Hyderabad Mar 2026","date":"17 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Full Stack Development | Offline in Noida Mar 2026","date":"26 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Planned","complexity":"LARGE","skill1":"Java"},{"name":"ILT - Acceler8 - Generative AI | Offline in Hyderabad Mar 2026","date":"17 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"AI"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Bengaluru Jan 2026","date":"20 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Mumbai Jan 2026","date":"19 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Noida Jan 2026","date":"21 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Pune Jan 2026","date":"21 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Other","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Bengaluru Feb 2026","date":"13 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Mumbai Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Noida Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Pune Feb 2026","date":"17 Feb 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Bengaluru Mar 2026","date":"17 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Mumbai Mar 2026","date":"17 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Noida Mar 2026","date":"17 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Acceler8 - Machine Learning | Offline in Pune Mar 2026","date":"17 Mar 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Python"},{"name":"ILT - Business Etiquette and Professional Behavior (Hexavarsity)","date":"21 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"MICRO","skill1":"Fun"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"07 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Completed","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"14 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Completed","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"21 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Completed","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"28 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Completed","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"04 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Completed","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"11 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Completed","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"18 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Completed","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"25 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Completed","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"04 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Scheduled","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"11 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Scheduled","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Customer Success - Hexavarsity Classroom ILT","date":"18 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Support","status":"Scheduled","complexity":"SMALL","skill1":"N/A"},{"name":"ILT - Data Engineering Track - Hexavarsity ILT","date":"07 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"07 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"14 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"21 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"28 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"04 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"11 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"18 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"25 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"04 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Scheduled","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"11 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Scheduled","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Fundamentals of QA - Hexavarsity Classroom ILT","date":"18 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Scheduled","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"07 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"14 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"21 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"28 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"04 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"11 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"18 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"25 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"04 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Scheduled","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"11 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Scheduled","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - HR Essentials - Hexavarsity Classroom ILT","date":"18 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Process","status":"Scheduled","complexity":"MICRO","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"07 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"14 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"21 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"28 Jan 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"04 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"11 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"18 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"25 Feb 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"04 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Scheduled","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"11 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Scheduled","complexity":"LARGE","skill1":"N/A"},{"name":"ILT - Programming and Development - Hexavarsity Classroom ILT","date":"18 Mar 2026","mode":"Live - Instructor Led","attendance":1,"region":"Asia/Sri Lanka","training_type":"Technical","status":"Scheduled","complexity":"LARGE","skill1":"N/A"},{"name":"ITIL Foundation Certification Training","date":"04 Feb 2026","mode":"ILT","attendance":27,"region":"Others","training_type":"Technical","status":"Completed","complexity":"SMALL","skill1":"ITIL"},{"name":"Language Training - Conversational English for SriLanka","date":"13 Jan 2026","mode":"Virtual","attendance":4,"region":"Asia/Sri Lanka","training_type":"Language","status":"Completed","complexity":"SMALL","skill1":"Linguistic orientation"},{"name":"Lean and Agile - Six Sigma Training","date":"22 Jan 2026","mode":"Virtual","attendance":8,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"SMALL","skill1":"Process"},{"name":"Lean and Agile - Six Sigma Training","date":"05 Feb 2026","mode":"Virtual","attendance":8,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"SMALL","skill1":"Process"},{"name":"Lean and Agile - Six Sigma Training","date":"19 Feb 2026","mode":"Virtual","attendance":7,"region":"Asia/Sri Lanka","training_type":"Process","status":"Completed","complexity":"SMALL","skill1":"Process"},{"name":"Lean and Agile - Six Sigma Training","date":"05 Mar 2026","mode":"Virtual","attendance":7,"region":"Asia/Sri Lanka","training_type":"Process","status":"Scheduled","complexity":"SMALL","skill1":"Process"},{"name":"Lean and Agile - Six Sigma Training","date":"19 Mar 2026","mode":"Virtual","attendance":7,"region":"Asia/Sri Lanka","training_type":"Process","status":"Scheduled","complexity":"SMALL","skill1":"Process"},{"name":"Public Speaking - Eng Comm SriLanka | BATCH 1","date":"03 Jan 2026","mode":"Virtual","attendance":12,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Public Speaking - Eng Comm SriLanka | BATCH 2","date":"03 Jan 2026","mode":"Virtual","attendance":11,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Public Speaking - Eng Comm SriLanka | BATCH 3","date":"03 Jan 2026","mode":"Virtual","attendance":11,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Public Speaking - Eng Comm SriLanka | BATCH 4","date":"03 Jan 2026","mode":"Virtual","attendance":10,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Completed","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Public Speaking - Eng Comm SriLanka | BATCH 5","date":"07 Mar 2026","mode":"Virtual","attendance":10,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Public Speaking - Eng Comm SriLanka | BATCH 6","date":"07 Mar 2026","mode":"Virtual","attendance":10,"region":"Asia/Sri Lanka","training_type":"Behavioral","status":"Scheduled","complexity":"SMALL","skill1":"Public Speaking"},{"name":"Test Automation with Playwright | Offline in Bengaluru Jan 2026","date":"28 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Playwright"},{"name":"Test Automation with Playwright | Offline in Mumbai Jan 2026","date":"27 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Playwright"},{"name":"Test Automation with Playwright | Offline in Noida Jan 2026","date":"29 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Playwright"},{"name":"Test Automation with Playwright | Offline in Pune Jan 2026","date":"29 Jan 2026","mode":"ILT","attendance":1,"region":"Others","training_type":"Technical","status":"Completed","complexity":"LARGE","skill1":"Playwright"},{"name":"VILT - Acceler8 - Agile Scrum Master | VILT for Hyderabad","date":"17 Feb 2026","mode":"Virtual","attendance":50,"region":"Others","training_type":"Technical","status":"Completed","complexity":"MEDIUM","skill1":"Scrum"}];
+
+const COLORS = {
+  status: { Completed:'#8ecfc0', Cancelled:'#f0a0b0', Planned:'#f0d97a', Scheduled:'#92c4e0', 'Not Started':'#c0b8e0', 'On Hold':'#f4b8a0', 'To Be Conducted':'#c5b8e8', Other:'#d0d0d8' },
+  mode: { 'Live - Instructor Led':'#9b86d6', 'Virtual':'#8ecfc0', 'ILT':'#92c4e0', 'In-person':'#f4b8a0', 'VILT Class':'#f0d97a', 'Hybrid':'#f0a0b0', 'Video':'#c5b8e8' },
+  complexity: { LARGE:'#f0a0b0', MEDIUM:'#f4b8a0', SMALL:'#8ecfc0', MICRO:'#92c4e0' },
+  skills: ['#9b86d6','#8ecfc0','#92c4e0','#f4b8a0','#f0d97a','#f0a0b0','#c5b8e8','#a8d8c0','#b0d4f0','#f8c8b0']
+};
+
+let filtered = [...RAW_DATA];
+let sortKey = 'date', sortDir = 1;
+let currentPage = 1;
+const PAGE_SIZE = 15;
+
+function getFiltered(regionId, typeId, statusId, complexityId, searchId) {
+  const region = document.getElementById(regionId)?.value || '';
+  const type = document.getElementById(typeId)?.value || '';
+  const status = document.getElementById(statusId)?.value || '';
+  const complexity = document.getElementById(complexityId)?.value || '';
+  const search = document.getElementById(searchId)?.value?.toLowerCase() || '';
+  return RAW_DATA.filter(t => {
+    if (region && t.region !== region) return false;
+    if (type && t.training_type !== type) return false;
+    if (status && t.status !== status) return false;
+    if (complexity && t.complexity !== complexity) return false;
+    if (search && !t.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+}
+
+// ── OVERVIEW ──
+function updateOverview() {
+  const data = getFiltered('ov-region','ov-type','ov-status','ov-complexity', null);
+  renderKPIs(data);
+  renderCharts(data);
+}
+
+function resetOverview() {
+  ['ov-region','ov-type','ov-status','ov-complexity'].forEach(id => document.getElementById(id).value = '');
+  updateOverview();
+}
+
+function renderKPIs(data) {
+  const totalAtt = data.reduce((s, t) => s + t.attendance, 0);
+  const completed = data.filter(t => t.status === 'Completed').length;
+  const modes = [...new Set(data.map(t => t.mode))].length;
+  const avgAtt = data.length ? Math.round(totalAtt / data.length) : 0;
+
+  document.getElementById('kpi-row').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Total Trainings</div><div class="kpi-value">${data.length}</div><div class="kpi-sub">sessions</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total Attendance</div><div class="kpi-value">${totalAtt.toLocaleString()}</div><div class="kpi-sub">participants</div></div>
+    <div class="kpi-card"><div class="kpi-label">Completed</div><div class="kpi-value">${completed}</div><div class="kpi-sub">${data.length ? Math.round(completed*100/data.length) : 0}% of total</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg Attendance</div><div class="kpi-value">${avgAtt}</div><div class="kpi-sub">per session</div></div>
+    <div class="kpi-card"><div class="kpi-label">Delivery Modes</div><div class="kpi-value">${modes}</div><div class="kpi-sub">unique modes</div></div>
+  `;
+}
+
+function countBy(data, key) {
+  const m = {};
+  data.forEach(t => { const v = t[key]||'N/A'; m[v] = (m[v]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+
+function renderCharts(data) {
+  const statusCounts = countBy(data, 'status');
+  const modeCounts = countBy(data, 'mode');
+  const complexCounts = countBy(data, 'complexity');
+
+  const maxS = statusCounts[0]?.[1] || 1;
+  const maxM = modeCounts[0]?.[1] || 1;
+  const maxC = complexCounts[0]?.[1] || 1;
+
+  document.getElementById('charts-row').innerHTML = `
+    <div class="chart-card">
+      <div class="chart-title">By Training Status</div>
+      <div class="bar-chart">${statusCounts.map(([k,v])=>`
+        <div class="bar-row">
+          <div class="bar-label" title="${k}">${k}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v*100/maxS)}%;background:${COLORS.status[k]||'#c5b8e8'}"><span>${v}</span></div></div>
+        </div>`).join('')}</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">By Mode of Training</div>
+      <div class="bar-chart">${modeCounts.map(([k,v])=>`
+        <div class="bar-row">
+          <div class="bar-label" title="${k}">${k}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v*100/maxM)}%;background:${COLORS.mode[k]||'#c5b8e8'}"><span>${v}</span></div></div>
+        </div>`).join('')}</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">By Complexity</div>
+      <div class="bar-chart">${complexCounts.map(([k,v])=>`
+        <div class="bar-row">
+          <div class="bar-label">${k}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(v*100/maxC)}%;background:${COLORS.complexity[k]||'#c5b8e8'}"><span>${v}</span></div></div>
+        </div>`).join('')}</div>
+    </div>
+  `;
+}
+
+// ── TRAININGS TABLE ──
+function applyFilters() {
+  filtered = getFiltered('tr-region','tr-type','tr-status','tr-complexity','tr-search');
+  filtered.sort((a,b) => {
+    let va = a[sortKey], vb = b[sortKey];
+    if (sortKey === 'attendance') return (va-vb)*sortDir;
+    return String(va).localeCompare(String(vb)) * sortDir;
+  });
+  currentPage = 1;
+  renderTable();
+}
+
+function resetFilters() {
+  ['tr-region','tr-type','tr-status','tr-complexity'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('tr-search').value = '';
+  applyFilters();
+}
+
+function sortBy(key) {
+  if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = 1; }
+  document.querySelectorAll('.sort-arrow').forEach(el => { el.textContent='↕'; el.classList.remove('active'); });
+  const arrow = document.getElementById('sort-'+key);
+  if (arrow) { arrow.textContent = sortDir===1?'↑':'↓'; arrow.classList.add('active'); }
+  applyFilters();
+}
+
+function statusBadge(s) {
+  const cls = { Completed:'badge-completed', Cancelled:'badge-cancelled', Planned:'badge-planned', Scheduled:'badge-scheduled', 'Not Started':'badge-notstarted', 'On Hold':'badge-onhold', 'To Be Conducted':'badge-tobeconducted' }[s] || 'badge-other';
+  return `<span class="badge ${cls}">${s}</span>`;
+}
+
+function complexChip(c) {
+  const cls = { LARGE:'cx-large', MEDIUM:'cx-medium', SMALL:'cx-small', MICRO:'cx-micro' }[c] || '';
+  return `<span class="complexity-chip ${cls}">${c}</span>`;
+}
+
+function renderTable() {
+  const start = (currentPage-1)*PAGE_SIZE;
+  const page = filtered.slice(start, start+PAGE_SIZE);
+  document.getElementById('table-count').textContent = `${filtered.length} sessions`;
+
+  if (!page.length) {
+    document.getElementById('table-body').innerHTML = `<tr><td colspan="6"><div class="no-results">No trainings match your filters.</div></td></tr>`;
+  } else {
+    document.getElementById('table-body').innerHTML = page.map(t => `
+      <tr>
+        <td class="training-name"><span title="${t.name}">${t.name}</span></td>
+        <td style="white-space:nowrap;font-size:13px;color:var(--text-mid)">${t.date}</td>
+        <td><span class="mode-badge">${t.mode}</span></td>
+        <td style="font-weight:600;color:var(--text-dark)">${t.attendance.toLocaleString()}</td>
+        <td>${complexChip(t.complexity)}</td>
+        <td>${statusBadge(t.status)}</td>
+      </tr>`).join('');
+  }
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filtered.length/PAGE_SIZE);
+  if (total <= 1) { document.getElementById('pagination').innerHTML=''; return; }
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Prev</button>`;
+  for (let i=1;i<=total;i++) {
+    if (i===1||i===total||Math.abs(i-currentPage)<=1) {
+      html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (Math.abs(i-currentPage)===2) html += `<span style="color:var(--text-light);padding:0 4px">…</span>`;
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>Next ›</button>`;
+  html += `<span class="page-info">Page ${currentPage} of ${total}</span>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+function goPage(p) {
+  const total = Math.ceil(filtered.length/PAGE_SIZE);
+  if (p<1||p>total) return;
+  currentPage = p;
+  renderTable();
+}
+
+// ── SKILLS ──
+function updateSkills() {
+  const region = document.getElementById('sk-region').value;
+  const type = document.getElementById('sk-type').value;
+  const status = document.getElementById('sk-status').value;
+  const data = RAW_DATA.filter(t => {
+    if (region && t.region !== region) return false;
+    if (type && t.training_type !== type) return false;
+    if (status && t.status !== status) return false;
+    return true;
+  });
+  const skill1Map = {};
+  data.forEach(t => { if (t.skill1 !== 'N/A') skill1Map[t.skill1] = (skill1Map[t.skill1]||0)+1; });
+  const sorted = Object.entries(skill1Map).sort((a,b)=>b[1]-a[1]);
+  const top15 = sorted.slice(0,15);
+  const maxVal = top15[0]?.[1]||1;
+  const total = sorted.reduce((s,[,v])=>s+v,0);
+
+  document.getElementById('skills-grid').innerHTML = `
+    <div class="skill-bar-card" style="grid-column:span 2">
+      <h3>Skill 1 – Training Distribution</h3>
+      <p>Number of trainings by primary skill focus · ${data.length} sessions · ${sorted.length} unique skills</p>
+      <div class="skill-bars">
+        ${top15.map(([k,v],i)=>`
+          <div class="skill-bar-row">
+            <div class="skill-name" title="${k}">${k}</div>
+            <div class="skill-track">
+              <div class="skill-bar" style="width:${Math.round(v*100/maxVal)}%;background:${COLORS.skills[i%COLORS.skills.length]}">
+                <span>${v}</span>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="skill-bar-card">
+      <h3>Top 5 Skills by Attendance</h3>
+      <p>Total participants per skill (Skill 1)</p>
+      <div class="skill-bars">
+        ${(()=>{
+          const attMap = {};
+          data.forEach(t => { if (t.skill1!=='N/A') attMap[t.skill1]=(attMap[t.skill1]||0)+t.attendance; });
+          const attSorted = Object.entries(attMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+          const mx = attSorted[0]?.[1]||1;
+          return attSorted.map(([k,v],i)=>`
+            <div class="skill-bar-row">
+              <div class="skill-name" title="${k}">${k}</div>
+              <div class="skill-track">
+                <div class="skill-bar" style="width:${Math.round(v*100/mx)}%;background:${COLORS.skills[(i+3)%COLORS.skills.length]}">
+                  <span>${v.toLocaleString()}</span>
+                </div>
+              </div>
+            </div>`).join('');
+        })()}
+      </div>
+    </div>
+    <div class="skill-bar-card">
+      <h3>Skills Overview</h3>
+      <p>All ${sorted.length} unique Skill 1 values · ${total} trainings with skill data</p>
+      <div class="skill-pills" style="max-height:260px;overflow-y:auto">
+        ${sorted.map(([k,v],i)=>`
+          <div class="skill-pill" style="background:${COLORS.skills[i%COLORS.skills.length]}22;border-color:${COLORS.skills[i%COLORS.skills.length]}88">
+            ${k}<span class="pill-count" style="background:${COLORS.skills[i%COLORS.skills.length]}">${v}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function resetSkills() {
+  ['sk-region','sk-type','sk-status'].forEach(id => document.getElementById(id).value='');
+  updateSkills();
+}
+
+// ── TABS ──
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(btn=>{ if(btn.textContent.toLowerCase().includes(name.substring(0,4).toLowerCase())) btn.classList.add('active'); });
+  if (name==='skills') updateSkills();
+}
+
+// Init
+updateOverview();
+applyFilters();
+</script>
+</body>
+</html>
